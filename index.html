@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقويم التيار المتردد والدايود - Amer Karim</title>
+<style>
+:root{--bg:#0d1420;--card:#152033;--line:#25344d;--ink:#e8eef8;--dim:#93a4bd;--acc:#38bdf8;--good:#34d399;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+header{padding:28px 18px 8px;text-align:center}
+h1{margin:0 0 6px;font-size:1.45rem}
+.sub{color:var(--dim);font-size:.92rem;margin:0}
+main{max-width:920px;margin:0 auto;padding:14px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.card h2{margin:0 0 10px;font-size:1.05rem;color:var(--acc)}
+label{display:block;font-size:.9rem;color:var(--dim);margin:10px 0 4px}
+input[type=number],input[type=text],select{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:#0f1826;color:var(--ink);font-size:1rem}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>div{flex:1 1 180px}
+.modes{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 0}
+.modes label{display:flex;align-items:center;gap:6px;background:#0f1826;border:1px solid var(--line);border-radius:9px;padding:8px 12px;color:var(--ink);font-size:.92rem;cursor:pointer}
+button{background:var(--acc);color:#06121f;border:0;border-radius:10px;padding:11px 18px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:12px}
+button:hover{filter:brightness(1.08)}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:.95rem}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:.85rem}
+td.v{font-variant-numeric:tabular-nums}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.err{color:var(--bad);font-size:.9rem;min-height:1.2em;margin-top:8px}
+.ok{color:var(--good)}
+footer{text-align:center;color:var(--dim);font-size:.82rem;padding:8px 16px 30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>تقويم التيار المتردد والدايود</h1>
+  <p class="sub">نصف موجة، موجة كاملة، المكثف الملس، وجهد العتبة للدايود</p>
+</header>
+<main>
+  <div class="card">
+    <h2>المدخلات</h2>
+    <div class="row">
+      <div><label for="vp">قيمة الذروة للجهد المتردد (فولت)</label><input type="number" id="vp" value="10" step="0.1" min="0.1"></div>
+      <div><label for="f">التردد (هرتز)</label><input type="number" id="f" value="50" step="1" min="1"></div>
+    </div>
+    <div class="modes">
+      <label><input type="radio" name="mode" value="half" checked> نصف موجة</label>
+      <label><input type="radio" name="mode" value="full"> موجة كاملة</label>
+    </div>
+    <div class="row">
+      <div><label for="r">مقاومة الحمل (أوم)</label><input type="number" id="r" value="1000" step="10" min="1"></div>
+      <div><label for="c">سعة المكثف (ميكروفاراد)</label><input type="number" id="c" value="100" step="10" min="1"></div>
+    </div>
+    <div class="row">
+      <div><label for="mat">نوع الدايود</label>
+        <select id="mat"><option value="silicon">سيليكون (٠٫٧ فولت)</option><option value="germanium">جرمانيوم (٠٫٣ فولت)</option></select>
+      </div>
+      <div><label for="vd">الجهد على الدايود (فولت)</label><input type="number" id="vd" value="0.5" step="0.1"></div>
+    </div>
+    <button id="go">احسب</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card">
+    <h2>الخرج بدون مكثف</h2>
+    <table>
+      <tr><th>البند</th><th>القيمة</th></tr>
+      <tr><td>تردد التمويج</td><td class="v"><span class="ltr" id="o-freq">-</span></td></tr>
+      <tr><td>متوسط الجهد المستمر</td><td class="v"><span class="ltr" id="o-mean">-</span></td></tr>
+      <tr><td>الجهد الفعال (rms)</td><td class="v"><span class="ltr" id="o-rms">-</span></td></tr>
+      <tr><td>معامل التمويج</td><td class="v"><span class="ltr" id="o-ripple">-</span></td></tr>
+      <tr><td>الكفاءة القصوى</td><td class="v"><span class="ltr" id="o-eff">-</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>الخرج بعد المكثف الملس</h2>
+    <table>
+      <tr><th>البند</th><th>القيمة</th></tr>
+      <tr><td>جهد التمويج (من قمة لقمة)</td><td class="v"><span class="ltr" id="s-ripple">-</span></td></tr>
+      <tr><td>الجهد المستمر التقريبي</td><td class="v"><span class="ltr" id="s-dc">-</span></td></tr>
+      <tr><td>معامل التمويج</td><td class="v"><span class="ltr" id="s-factor">-</span></td></tr>
+      <tr><td>ثابت الزمن للمكثف والحمل</td><td class="v"><span class="ltr" id="s-tau">-</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>الدايود</h2>
+    <p id="d-note" style="margin:0">-</p>
+    <p style="margin:6px 0 0;color:var(--dim);font-size:.88rem">جهد العتبة: <span class="ltr" id="d-knee">-</span></p>
+  </div>
+</main>
+<footer>Amer Karim - أداة تعليمية للفيزياء، مش جهاز قياس.</footer>
+<script src="lib.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var err = $('err');
+
+  function fmt(n, d) { return Number(n).toFixed(d === undefined ? 2 : d); }
+
+  function mode() {
+    var r = document.querySelector('input[name=mode]:checked');
+    return r ? r.value : 'half';
+  }
+
+  function run() {
+    err.textContent = '';
+    var full = mode() === 'full';
+    var vp = Number($('vp').value);
+    var f = Number($('f').value);
+    var o;
+    try {
+      o = full ? Rectifier.fullWave({ peakV: vp, frequencyHz: f })
+               : Rectifier.halfWave({ peakV: vp, frequencyHz: f });
+    } catch (e) {
+      err.textContent = e.message;
+      return;
+    }
+    $('o-freq').textContent = fmt(o.outputHz, 0) + ' هرتز';
+    $('o-mean').textContent = fmt(o.meanV, 2) + ' فولت';
+    $('o-rms').textContent = fmt(o.rmsV, 2) + ' فولت';
+    $('o-ripple').textContent = fmt(o.rippleFactor, 3);
+    $('o-eff').textContent = fmt(o.efficiency * 100, 1) + '%';
+
+    try {
+      var s = Rectifier.smoothed({
+        peakV: vp, frequencyHz: f, loadOhm: Number($('r').value),
+        capacitanceF: Number($('c').value) * 1e-6, fullWave: full
+      });
+      $('s-ripple').textContent = fmt(s.rippleV, 3) + ' فولت';
+      $('s-dc').textContent = fmt(s.dcV, 2) + ' فولت';
+      $('s-factor').textContent = fmt(s.rippleFactor, 4);
+      $('s-tau').textContent = fmt(s.timeConstantS * 1000, 1) + ' مللي ثانية';
+    } catch (e2) {
+      $('s-ripple').textContent = '-';
+      $('s-dc').textContent = '-';
+      $('s-factor').textContent = '-';
+      $('s-tau').textContent = '-';
+      err.textContent = e2.message;
+    }
+
+    try {
+      var d = Rectifier.diode({ material: $('mat').value, voltageV: Number($('vd').value) });
+      $('d-knee').textContent = fmt(d.kneeV, 1) + ' فولت';
+      $('d-note').textContent = d.note;
+      $('d-note').className = d.conducts ? 'ok' : '';
+    } catch (e3) {
+      $('d-note').textContent = '-';
+      err.textContent = e3.message;
+    }
+  }
+
+  $('go').addEventListener('click', run);
+  var inputs = document.querySelectorAll('input[type=number], select');
+  for (var i = 0; i < inputs.length; i++) inputs[i].addEventListener('change', run);
+  var radios = document.querySelectorAll('input[name=mode]');
+  for (var j = 0; j < radios.length; j++) radios[j].addEventListener('change', run);
+  run();
+})();
+</script>
+</body>
+</html>

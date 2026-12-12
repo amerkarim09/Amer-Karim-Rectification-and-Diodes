@@ -1,0 +1,19 @@
+{
+  "name": "amer-karim-rectification-and-diodes",
+  "version": "1.0.0",
+  "description": "Half wave and full wave rectification, ripple with a smoothing capacitor, and diode threshold voltage - an Arabic physics study tool",
+  "main": "lib.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "physics",
+    "electronics",
+    "rectifier",
+    "diode",
+    "arabic",
+    "thanawiya"
+  ],
+  "author": "Amer Karim",
+  "license": "MIT"
+}
